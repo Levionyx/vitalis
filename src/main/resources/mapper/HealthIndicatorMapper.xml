@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.levionyx.vitalis.mapper.HealthIndicatorMapper">
+
+    <sql id="cols">
+        id, user_id, disease_id, name, unit,
+        normal_min, normal_max, description,
+        created_at, updated_at
+    </sql>
+
+    <resultMap id="IndMap" type="com.levionyx.vitalis.entity.HealthIndicator">
+        <id     property="id"          column="id"/>
+        <result property="userId"      column="user_id"/>
+        <result property="diseaseId"   column="disease_id"/>
+        <result property="name"        column="name"/>
+        <result property="unit"        column="unit"/>
+        <result property="normalMin"   column="normal_min"/>
+        <result property="normalMax"   column="normal_max"/>
+        <result property="description" column="description"/>
+        <result property="createdAt"   column="created_at"/>
+        <result property="updatedAt"   column="updated_at"/>
+    </resultMap>
+
+    <select id="findByUserId" resultMap="IndMap">
+        SELECT <include refid="cols"/>
+        FROM health_indicators
+        WHERE user_id = #{userId}
+        <if test="diseaseId != null and diseaseId != ''">
+            AND disease_id = #{diseaseId}
+        </if>
+        ORDER BY created_at ASC
+    </select>
+
+    <select id="findById" resultMap="IndMap">
+        SELECT <include refid="cols"/> FROM health_indicators WHERE id = #{id}
+    </select>
+
+    <select id="findByIdAndUserId" resultMap="IndMap">
+        SELECT <include refid="cols"/> FROM health_indicators
+        WHERE id = #{id} AND user_id = #{userId}
+    </select>
+
+    <insert id="insert" parameterType="com.levionyx.vitalis.entity.HealthIndicator">
+        INSERT INTO health_indicators (
+            id, user_id, disease_id, name, unit,
+            normal_min, normal_max, description,
+            created_at, updated_at
+        )
+        VALUES (
+            #{id}, #{userId}, #{diseaseId}, #{name}, #{unit},
+            #{normalMin}, #{normalMax}, #{description},
+            #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <update id="update" parameterType="com.levionyx.vitalis.entity.HealthIndicator">
+        UPDATE health_indicators
+        <set>
+            <if test="diseaseId != null and diseaseId != ''">disease_id = #{diseaseId},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="unit != null">unit = #{unit},</if>
+            <if test="normalMin != null">normal_min = #{normalMin},</if>
+            <if test="normalMax != null">normal_max = #{normalMax},</if>
+            <if test="description != null">description = #{description},</if>
+        </set>
+        WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM health_indicators
+        WHERE id = #{id} AND user_id = #{userId}
+    </delete>
+
+    <select id="countDiseaseOfUser" resultType="int">
+        SELECT COUNT(*) FROM diseases
+        WHERE id = #{diseaseId} AND user_id = #{userId}
+    </select>
+
+</mapper>

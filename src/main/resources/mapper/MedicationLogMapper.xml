@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.levionyx.vitalis.mapper.MedicationLogMapper">
+
+    <sql id="cols">
+        id, user_id, medication_id, log_date, taken, taken_at, note, created_at
+    </sql>
+
+    <resultMap id="LogMap" type="com.levionyx.vitalis.entity.MedicationLog">
+        <id     property="id"           column="id"/>
+        <result property="userId"       column="user_id"/>
+        <result property="medicationId" column="medication_id"/>
+        <result property="logDate"      column="log_date"/>
+        <result property="taken"        column="taken"/>
+        <result property="takenAt"      column="taken_at"/>
+        <result property="note"         column="note"/>
+        <result property="createdAt"    column="created_at"/>
+    </resultMap>
+
+    <select id="findByUserId" resultMap="LogMap">
+        SELECT <include refid="cols"/>
+        FROM medication_logs
+        WHERE user_id = #{userId}
+        <if test="medicationId != null and medicationId != ''">AND medication_id = #{medicationId}</if>
+        <if test="from != null">AND log_date &gt;= #{from}</if>
+        <if test="to != null">AND log_date &lt;= #{to}</if>
+        ORDER BY log_date DESC, created_at DESC
+    </select>
+
+    <select id="findByMedicationAndDate" resultMap="LogMap">
+        SELECT <include refid="cols"/>
+        FROM medication_logs
+        WHERE medication_id = #{medicationId} AND log_date = #{date}
+    </select>
+
+    <select id="findById" resultMap="LogMap">
+        SELECT <include refid="cols"/> FROM medication_logs WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.levionyx.vitalis.entity.MedicationLog">
+        INSERT INTO medication_logs (id, user_id, medication_id, log_date, taken, taken_at, note, created_at)
+        VALUES (#{id}, #{userId}, #{medicationId}, #{logDate}, #{taken}, #{takenAt}, #{note}, #{createdAt})
+    </insert>
+
+    <update id="update" parameterType="com.levionyx.vitalis.entity.MedicationLog">
+        UPDATE medication_logs
+        <set>
+            <if test="taken != null">taken = #{taken},</if>
+            <if test="takenAt != null">taken_at = #{takenAt},</if>
+            <if test="note != null">note = #{note},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM medication_logs WHERE id = #{id}
+    </delete>
+
+</mapper>

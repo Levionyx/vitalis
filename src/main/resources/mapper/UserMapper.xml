@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.levionyx.vitalis.mapper.UserMapper">
+
+    <!-- 通用列,与 User 实体一一对应。**注意**:不要用 AS 别名,
+         resultMap 显式按 snake_case 列名映射,别名会让列名错位。 -->
+    <sql id="cols">
+        id, nickname, password_hash, avatar, created_at, updated_at
+    </sql>
+
+    <resultMap id="UserMap" type="com.levionyx.vitalis.entity.User">
+        <id     property="id"           column="id"/>
+        <result property="nickname"     column="nickname"/>
+        <result property="passwordHash" column="password_hash"/>
+        <result property="avatar"       column="avatar"/>
+        <result property="createdAt"    column="created_at"/>
+        <result property="updatedAt"    column="updated_at"/>
+    </resultMap>
+
+    <select id="findById" resultMap="UserMap">
+        SELECT <include refid="cols"/> FROM users WHERE id = #{id}
+    </select>
+
+    <select id="findByNickname" resultMap="UserMap">
+        SELECT <include refid="cols"/> FROM users WHERE nickname = #{nickname}
+    </select>
+
+    <insert id="insert" parameterType="com.levionyx.vitalis.entity.User">
+        INSERT INTO users (id, nickname, password_hash, avatar, created_at, updated_at)
+        VALUES (#{id}, #{nickname}, #{passwordHash}, #{avatar}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <update id="updateProfile" parameterType="com.levionyx.vitalis.entity.User">
+        UPDATE users
+        <set>
+            <if test="nickname != null and nickname != ''">nickname = #{nickname},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <update id="updatePassword">
+        UPDATE users SET password_hash = #{passwordHash} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM users WHERE id = #{id}
+    </delete>
+
+</mapper>

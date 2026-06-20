@@ -1,0 +1,51 @@
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Frontend (vitalis-ui) ###
+vitalis-ui/node_modules/
+vitalis-ui/dist/
+vitalis-ui/.vite/
+vitalis-ui/*.local
+vitalis-ui/.env.local
+vitalis-ui/.env.*.local
+# 注意:.env.development / .env.production 仍提交(无敏感信息,方便新人)
+
+### Runtime data (用户上传的) ###
+uploads/
+logs/
+*.log
+
+### OS ###
+.DS_Store
+Thumbs.db

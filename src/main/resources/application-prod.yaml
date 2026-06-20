@@ -1,0 +1,27 @@
+# prod profile 配置 —— 生产环境
+# 启动方式:java -jar vitalis.jar --spring.profiles.active=prod
+# 或: SPRING_PROFILES_ACTIVE=prod java -jar vitalis.jar
+
+server:
+  port: 8080
+  # 建议生产环境启用 HTTPS,通过反向代理(Nginx)处理
+
+spring:
+  datasource:
+    # 生产环境从环境变量注入,不要硬编码密码
+    url: ${DB_URL:jdbc:mysql://localhost:3306/vitalis?useSSL=true&serverTimezone=UTC}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+app:
+  jwt:
+    # 生产环境必须用环境变量注入密钥,且 ≥ 256 位
+    secret: ${JWT_SECRET}
+    # 建议缩短 accessToken 时长,提升安全性
+    access-token-ttl-minutes: ${JWT_ACCESS_TTL:30}
+    refresh-token-ttl-days: ${JWT_REFRESH_TTL:30}
+    issuer: ${JWT_ISSUER:vitalis-api}
+  upload:
+    # 生产环境建议用绝对路径,如 /var/lib/vitalis/uploads
+    dir: ${UPLOAD_DIR:/var/lib/vitalis/uploads}
+    max-file-size: 2MB

@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: vitalis
+  profiles:
+    # 默认 dev —— 想跑生产用 SPRING_PROFILES_ACTIVE=prod 覆盖
+    active: dev
+  datasource:
+    url: jdbc:mysql://localhost:3306/vitalis?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf-8&allowPublicKeyRetrieval=true&useUnicode=true
+    # 密码统一从环境变量读,不再硬编码。
+    # 本地开发:set DB_USERNAME=root & DB_PASSWORD=355974,或直接在 application-dev.yaml 里覆盖
+    # 生产:必须从环境变量 / 配置中心注入
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.levionyx.vitalis.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    # 日志策略统一在 logback-spring.xml 中配置(避免和 logging.level 重复)
+    # 想看 MyBatis SQL?把 logback 里 com.levionyx.vitalis.mapper 调到 DEBUG 即可
+
+app:
+  jwt:
+    # 生产环境用环境变量注入,base64 编码后 256 位以上
+    secret: ${JWT_SECRET:VGhpc0lzQVZlcnlMb25nU2VjcmV0S2V5Rm9ySldUU2lnbmluZzEyMzQ1Njc4OQ==}
+    access-token-ttl-minutes: 30
+    refresh-token-ttl-days: 30
+    issuer: vitalis-api
+  upload:
+    # 头像文件存储目录(相对路径,启动时会建好)
+    dir: ./uploads
+    # 单文件大小上限(2MB,够压缩后 256x256 头像)
+    max-file-size: 2MB

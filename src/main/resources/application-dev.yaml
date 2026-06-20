@@ -1,0 +1,17 @@
+# dev profile 配置 —— 本地开发
+# 启动应用时,Spring 会自动加载 application.yaml + application-dev.yaml(后者覆盖)
+
+server:
+  port: 8080
+
+spring:
+  datasource:
+    # dev 环境的 MySQL 配置(覆盖 application.yaml 的默认值)
+    url: jdbc:mysql://localhost:3306/vitalis?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf-8&allowPublicKeyRetrieval=true&useUnicode=true
+    username: ${DB_USERNAME:root}
+    # ⚠️ dev 密码仍写在这里是因为只在本机跑;**生产严禁**用此文件,必须用 application-prod.yaml + 环境变量
+    password: ${DB_PASSWORD:355974}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+# dev 的日志级别在 logback-spring.xml 里通过 <springProfile name="dev"> 控制
+# 这里只放业务配置

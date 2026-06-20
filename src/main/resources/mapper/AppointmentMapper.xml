@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.levionyx.vitalis.mapper.AppointmentMapper">
+
+    <sql id="cols">
+        id, user_id, disease_id, appt_date, appt_time, hospital, doctor,
+        purpose, completed, note, created_at, updated_at
+    </sql>
+
+    <resultMap id="ApptMap" type="com.levionyx.vitalis.entity.Appointment">
+        <id     property="id"        column="id"/>
+        <result property="userId"    column="user_id"/>
+        <result property="diseaseId" column="disease_id"/>
+        <result property="apptDate"  column="appt_date"/>
+        <result property="apptTime"  column="appt_time"/>
+        <result property="hospital"  column="hospital"/>
+        <result property="doctor"    column="doctor"/>
+        <result property="purpose"   column="purpose"/>
+        <result property="completed" column="completed"/>
+        <result property="note"      column="note"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+
+    <select id="findByUserId" resultMap="ApptMap">
+        SELECT <include refid="cols"/>
+        FROM appointments
+        WHERE user_id = #{userId}
+        <if test="diseaseId != null and diseaseId != ''">AND disease_id = #{diseaseId}</if>
+        <if test="from != null">AND appt_date &gt;= #{from}</if>
+        <if test="to != null">AND appt_date &lt;= #{to}</if>
+        <if test="completed != null">AND completed = #{completed}</if>
+        ORDER BY appt_date ASC, appt_time ASC
+    </select>
+
+    <select id="findById" resultMap="ApptMap">
+        SELECT <include refid="cols"/> FROM appointments WHERE id = #{id}
+    </select>
+
+    <select id="findByIdAndUserId" resultMap="ApptMap">
+        SELECT <include refid="cols"/> FROM appointments
+        WHERE id = #{id} AND user_id = #{userId}
+    </select>
+
+    <insert id="insert" parameterType="com.levionyx.vitalis.entity.Appointment">
+        INSERT INTO appointments (
+            id, user_id, disease_id, appt_date, appt_time,
+            hospital, doctor, purpose, completed, note,
+            created_at, updated_at
+        )
+        VALUES (
+            #{id}, #{userId}, #{diseaseId}, #{apptDate}, #{apptTime},
+            #{hospital}, #{doctor}, #{purpose}, #{completed}, #{note},
+            #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <update id="update" parameterType="com.levionyx.vitalis.entity.Appointment">
+        UPDATE appointments
+        <set>
+            <if test="diseaseId != null and diseaseId != ''">disease_id = #{diseaseId},</if>
+            <if test="apptDate != null">appt_date = #{apptDate},</if>
+            <if test="apptTime != null">appt_time = #{apptTime},</if>
+            <if test="hospital != null">hospital = #{hospital},</if>
+            <if test="doctor != null">doctor = #{doctor},</if>
+            <if test="purpose != null">purpose = #{purpose},</if>
+            <if test="completed != null">completed = #{completed},</if>
+            <if test="note != null">note = #{note},</if>
+        </set>
+        WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM appointments
+        WHERE id = #{id} AND user_id = #{userId}
+    </delete>
+
+    <select id="countDiseaseOfUser" resultType="int">
+        SELECT COUNT(*) FROM diseases
+        WHERE id = #{diseaseId} AND user_id = #{userId}
+    </select>
+
+</mapper>
